@@ -1,0 +1,22 @@
+# Loader
+pandas==3.1.1
+openpyxl==3.1.5
+
+# MongoDB
+pymongo==4.19.0
+certifi==2026.10.23
+
+# Embeddings and search (the model runs on your computer)
+fastembed==0.9.1
+numpy==2.4.6
+
+# API and LLM
+fastapi==0.165.0
+uvicorn==0.54.0
+pydantic==2.14.3
+openai==3.46.0
+python-dotenv==1.2.4
+
+# Tests
+pytest==9.2.0
+httpx==0.28.1
