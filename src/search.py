@@ -9,6 +9,11 @@ import time
 import numpy as np
 
 CACHE_SECONDS = 60  # after the loader ran, a running API sees the new data within a minute
+SOLD_OUT = "SOLD OUT today"
+
+
+def _content(doc: dict) -> str:
+    return doc["content"] + (f"\nAvailability: {SOLD_OUT}" if doc.get("sold_out") else "")
 
 
 class SemanticSearch:
@@ -26,6 +31,17 @@ class SemanticSearch:
             self._cache = (time.monotonic(), docs, matrix)
         return self._cache[1], self._cache[2]
 
+    def refresh(self) -> None:
+        """Forget the cached documents: an admin change is seen by the very next question."""
+        self._cache = None
+
+    @property
+    def model(self) -> str:
+        return self._embedder.model
+
+    def embed_document(self, text: str) -> list[float]:
+        return self._embedder.embed([text])[0]
+
     def search(self, question: str, top_k: int, min_score: float = 0.0) -> list[dict]:
         """The best matches, best first: [{title, kind, content, score}]."""
         docs, matrix = self._load()
@@ -35,7 +51,7 @@ class SemanticSearch:
         query /= np.linalg.norm(query)
         scores = matrix @ query  # for normalised vectors the dot product is the cosine similarity
         best = np.argsort(-scores)[:top_k]
-        return [{"title": docs[i]["title"], "kind": docs[i]["kind"], "content": docs[i]["content"],
+        return [{"title": docs[i]["title"], "kind": docs[i]["kind"], "content": _content(docs[i]),
                  "score": round(float(scores[i]), 3)} for i in best if scores[i] >= min_score]
 
     def menu_overview(self) -> str:
@@ -47,5 +63,6 @@ class SemanticSearch:
                 item = doc["data"]
                 start = "from " if item.get("sizes") else ""  # the price is the smallest size's
                 price = f" ({start}Rs {item['price']:,})" if item.get("price") is not None else ""
-                categories.setdefault(item.get("category") or "Other", []).append(item["name"] + price)
+                sold_out = f" [{SOLD_OUT}]" if doc.get("sold_out") else ""
+                categories.setdefault(item.get("category") or "Other", []).append(item["name"] + price + sold_out)
         return "\n".join(f"{name}: {', '.join(items)}" for name, items in categories.items())

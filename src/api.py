@@ -4,6 +4,7 @@
     POST /chat     ask the bot
     GET  /search   see what the semantic search finds, without the LLM
     GET  /health   is the API running?
+    /admin         the admin panel, only when ADMIN_PASSWORD is set (see admin.py)
 
 Start it with:  uvicorn api:app --app-dir src --reload
 """
@@ -17,6 +18,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from admin import create_admin_router
 from config import MODEL_CACHE_DIR, WEB_DIR, Settings, load_settings
 from guardrails import blocked_reply, check_input, check_output
 from language import detect_language
@@ -58,9 +60,12 @@ class Services:
     search: object
     sessions: object
     llm: object
+    menu: object  # the dishes, for the admin panel
+    chat_log: object
 
 
 def create_services() -> Services:
+    from chat_log import ChatLog
     from database import DataStore, connect
     from embeddings import Embedder
     from search import SemanticSearch
@@ -70,12 +75,14 @@ def create_services() -> Services:
     db = connect(settings.mongodb_uri)[settings.database]
     if not settings.llm_api_key:
         logger.warning("GROQ_API_KEY is not set: /search works, /chat can't answer.")
+    store = DataStore(db[settings.data_collection])
     return Services(
         settings=settings,
-        search=SemanticSearch(DataStore(db[settings.data_collection]),
-                              Embedder(settings.embedding_model, str(MODEL_CACHE_DIR))),
+        search=SemanticSearch(store, Embedder(settings.embedding_model, str(MODEL_CACHE_DIR))),
         sessions=SessionStore(db[settings.sessions_collection], settings.history_turns, settings.session_ttl_hours),
         llm=ChatLLM(settings.llm_api_key, settings.llm_base_url, settings.llm_model),
+        menu=store,
+        chat_log=ChatLog(db[settings.chat_log_collection], settings.chat_log_days),
     )
 
 
@@ -105,8 +112,9 @@ def create_app(services: Services | None = None) -> FastAPI:
         checked = check_input(body.message, s.settings.max_message_chars)
         language = detect_language(checked.text, session.get("language"))
         if not checked.allowed:
-            return ChatResponse(session_id=session["_id"], language=language, blocked=True,
-                                reply=blocked_reply(checked.reason, language))
+            reply = blocked_reply(checked.reason, language)
+            s.chat_log.add(body.message[:s.settings.max_message_chars], reply, language, blocked=True)
+            return ChatResponse(session_id=session["_id"], language=language, blocked=True, reply=reply)
 
         # 2. Find the facts. A short follow-up ("uski price?") is searched together with the question before it.
         history = session["turns"]
@@ -126,12 +134,19 @@ def create_app(services: Services | None = None) -> FastAPI:
 
         # 4. Remember the turn for the next question.
         s.sessions.add_turn(session["_id"], checked.text, reply, language)
+        s.chat_log.add(checked.text, reply, language, blocked=False)
         return ChatResponse(session_id=session["_id"], reply=reply, language=language,
                             sources=[r["title"] for r in records])
 
     @app.get("/", include_in_schema=False)
     def page() -> FileResponse:
         return FileResponse(WEB_DIR / "index.html")
+
+    admin_password = (services.settings if services else load_settings()).admin_password
+    if admin_password:
+        app.include_router(create_admin_router(admin_password))
+    else:
+        logger.warning("ADMIN_PASSWORD is not set: the admin panel at /admin is switched off.")
 
     app.mount("/static", StaticFiles(directory=WEB_DIR), name="static")
     return app

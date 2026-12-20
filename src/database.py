@@ -40,3 +40,13 @@ class DataStore:
     def load_active(self, model: str) -> list[dict]:
         """Vectors of different models can't be compared, so only this model's documents are returned."""
         return list(self._col.find({"active": True, "embedding_model": model}))
+
+    # The admin panel's queries.
+    def menu_items(self) -> list[dict]:
+        return list(self._col.find({"kind": "menu_item", "active": True}, {"embedding": 0}).sort("title", 1))
+
+    def get(self, record_id: str) -> dict | None:
+        return self._col.find_one({"_id": record_id, "kind": "menu_item", "active": True}, {"embedding": 0})
+
+    def update(self, record_id: str, changes: dict) -> None:
+        self._col.update_one({"_id": record_id}, {"$set": changes})

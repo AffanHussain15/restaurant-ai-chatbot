@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin | Restaurant AI chatbot</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body>
+  <section id="login" class="login hidden">
+    <form id="login-form" class="card">
+      <h1>Admin login</h1>
+      <label class="field">Password
+        <input id="password" type="password" maxlength="200" autocomplete="current-password" required>
+      </label>
+      <p id="login-error" class="error" role="alert"></p>
+      <button class="btn primary" type="submit">Log in</button>
+    </form>
+  </section>
+
+  <div id="app" class="hidden">
+    <header class="top">
+      <h1>Zara admin</h1>
+      <nav>
+        <button class="tab active" data-view="menu" type="button">Menu</button>
+        <button class="tab" data-view="chats" type="button">Chat log</button>
+        <button id="logout" class="btn small" type="button">Log out</button>
+      </nav>
+    </header>
+    <main>
+      <section id="menu-view">
+        <div class="filters">
+          <input id="search" type="search" placeholder="Search dishes" aria-label="Search dishes">
+          <select id="category" aria-label="Category"><option value="">All categories</option></select>
+        </div>
+        <p id="menu-status" class="muted" role="status"></p>
+        <div id="menu-list" class="menu-list"></div>
+      </section>
+      <section id="chats-view" class="hidden">
+        <div class="filters">
+          <p class="muted">Customer questions and Zara's replies from the last 7 days, newest first.</p>
+          <button id="refresh" class="btn small" type="button">Refresh</button>
+        </div>
+        <div id="chat-list" class="chat-list"></div>
+      </section>
+    </main>
+  </div>
+  <script src="/static/admin.js"></script>
+</body>
+</html>

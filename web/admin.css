@@ -1,0 +1,72 @@
+/* The admin panel. Mobile first, no external fonts or CDNs. */
+:root {
+  --brand: #8a3b1c;
+  --bg: #f6f1ea;
+  --surface: #fff;
+  --line: #e6dacd;
+  --muted: #6b5d55;
+  --bad: #b42318;
+  --radius: 12px;
+  font: 15px/1.45 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: #2b2320; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.hidden { display: none !important; }
+.muted { color: var(--muted); margin: 0; }
+.error { color: var(--bad); font-weight: 600; margin: 0; min-height: 1em; }
+
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 9px 14px;
+  min-height: 42px; cursor: pointer; font-weight: 600; }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.small { min-height: 34px; padding: 6px 10px; font-size: 13px; }
+.btn:disabled { opacity: .55; cursor: default; }
+input, select, textarea { border: 1px solid var(--line); background: var(--surface); border-radius: 10px;
+  padding: 9px 11px; min-height: 42px; width: 100%; }
+textarea { min-height: 84px; resize: vertical; }
+:focus-visible { outline: 3px solid #d9a38b; outline-offset: 1px; }
+label.field { display: grid; gap: 4px; font-weight: 600; font-size: 13px; }
+
+.login { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.login .card { width: min(420px, 100%); background: var(--surface); border-radius: 16px; padding: 26px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, .06); display: grid; gap: 14px; }
+.login h1 { margin: 0; font-size: 22px; }
+
+header.top { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  justify-content: space-between; padding: 10px 16px; background: var(--brand); color: #fff; }
+header.top h1 { margin: 0; font-size: 20px; }
+nav { display: flex; gap: 6px; align-items: center; }
+.tab { background: none; border: 0; color: #fff; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+.tab.active { background: rgba(255, 255, 255, .2); }
+header .btn { background: none; border-color: #fff; color: #fff; }
+main { max-width: 1200px; margin: 0 auto; padding: 16px; }
+.filters { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+.filters select { width: auto; max-width: 45%; }
+
+.menu-list, .chat-list { display: grid; gap: 10px; align-items: start; }
+@media (min-width: 900px) { .menu-list { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); } }
+.mitem, .chat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 12px; display: grid; gap: 8px; align-content: start; }
+.mitem.sold { background: #fbf4f3; }
+.mitem .head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.mitem .name { font-weight: 700; font-size: 16px; }
+.mitem .price { margin-left: auto; font-weight: 800; }
+.mitem .desc { font-size: 14px; margin: 0; }
+.mitem .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.status { font-weight: 700; font-size: 13px; color: #0a7d29; }
+.sold .status { color: var(--bad); }
+.switch { position: relative; width: 52px; height: 30px; flex: none; }
+.switch input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
+.switch span { position: absolute; inset: 0; background: #ccc; border-radius: 15px; transition: background .15s; }
+.switch span::after { content: ""; position: absolute; width: 24px; height: 24px; left: 3px; top: 3px;
+  background: #fff; border-radius: 50%; transition: transform .15s; }
+.switch input:checked + span { background: var(--bad); }
+.switch input:checked + span::after { transform: translateX(22px); }
+.switch input:focus-visible + span { outline: 3px solid #d9a38b; }
+.editor { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 8px; }
+.editor .actions { display: flex; gap: 8px; }
+
+.chat time { font-size: 12px; color: var(--muted); }
+.chat p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat .q { font-weight: 600; }
+.chat .blocked { color: var(--bad); font-size: 12px; font-weight: 700; }
